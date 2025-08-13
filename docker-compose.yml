@@ -29,7 +29,7 @@ services:
       context: ./backend
     container_name: disaster_django
     command: python /app/backend/manage.py runserver 0.0.0.0:8000
-
+    
     volumes:
       - ./backend:/app/backend
     ports:
