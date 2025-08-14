@@ -1,13 +1,26 @@
-version: "3.9"
-
 services:
+  django_app:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: django_app_dev
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+      - mongo
+    volumes:
+      - ./backend:/app
+
   postgres:
     image: postgres:15
-    container_name: disaster_postgres
+    container_name: postgres_db_dev
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: disasterdb
+      POSTGRES_DB: disaster_aid
     ports:
       - "5432:5432"
     volumes:
@@ -15,28 +28,11 @@ services:
 
   mongo:
     image: mongo:6
-    container_name: disaster_mongo
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: rootpassword
+    container_name: mongo_db_dev
     ports:
       - "27017:27017"
     volumes:
       - mongo_data:/data/db
-
-  django:
-    build:
-      context: ./backend
-    container_name: disaster_django
-    command: python /app/backend/manage.py runserver 0.0.0.0:8000
-    
-    volumes:
-      - ./backend:/app/backend
-    ports:
-      - "8000:8000"
-    depends_on:
-      - postgres
-      - mongo
 
 volumes:
   postgres_data:
